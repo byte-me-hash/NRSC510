@@ -3,6 +3,7 @@ name = "nrsc510"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "ipython>=9.17.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
     "polars>=2.0.0",
