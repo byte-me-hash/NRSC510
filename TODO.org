@@ -1,0 +1,30 @@
+#+title: analysis to-do
+#+author: Zirui
+#+date: 2026-10-28
+
+* Optitrack data organization
+
+** TODO how is the postion x y z and rotation x y z w organized 
+** TODO what is the center? what is the unit?
+** TODO do i need to do interpolation 
+
+* in flight stimulus
+** TODO figure out the in-flight stimulus with more detail, are there generated stimlog
+** TODO what is positive vs negative in the notebook log?
+** TODO is the m/s means the actual physical speed of the grating?
+** TODO how wide are the bar 
+
+* meat and potatoes
+** TODO separate the trials and the matrix
+** TODO SUA
+** TODO Refine the PCA
+** DONE Do a PCA first on the neurons
+** TODO prehaps also do unitmatch
+
+* Questions
+
+** can we decode inflight/optic flow/flight trajectory with LM
+*** which neurons
+** what is computational mechanism that underlies optic flow in LM
+** are there a master neuron?
+** are there directional-tuned population? decode a subpattern in optic flow
