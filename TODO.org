@@ -10,6 +10,7 @@
 
 * in flight stimulus
 ** TODO figure out the in-flight stimulus with more detail, are there generated stimlog
+** TODO Make inflight stimlogs from lab notebook of Eric
 ** TODO what is positive vs negative in the notebook log?
 ** TODO is the m/s means the actual physical speed of the grating?
 ** TODO how wide are the bar 
