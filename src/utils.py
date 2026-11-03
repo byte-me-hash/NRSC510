@@ -36,22 +36,39 @@ def good_unit_only(fname_st, fname_cluid, fname_cluinfo):
 
     return spike_time[mask], spike_cluid[mask], good_clu
 
-def make_time_neuron_matrix(st, clu, hz=30000, st_bin=100, stay_sparse=False):
+def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False):
     '''
     Taken from Rastermap.io from Mouseland HHMI, Stringer and Pachitaru
     makes Spike time matrix from Kilsort output, spike_time.npy and spike_cluster.npy
-    we assume they have been loaded by pick_file
+    we assume they have been loaded in memory and can be passed as np.array
     since sometime we filter them (eg. good unit), we will assume they are already np array.
     bin is in milsec, hz is sample rate
     '''
-    st_bin = hz * st_bin
     st = st.squeeze()
     clu = clu.squeeze()
     _, clu = np.unique(clu, return_inverse=True)
     if len(st) != len(clu):
         raise ValueError("spike times and clusters must have same length")
     spks = csc_array((np.ones(len(st), "uint8"), 
-                    (clu, np.floor(st / st_bin * 1000).astype("int"))))
+                    (clu, np.floor(st / hz * st_bin).astype("int"))))
     if stay_sparse == False:
        spks = spks.todense().astype("float32")
     return spks
+
+def find_events(ttl):
+    '''
+    input:     TTL pulses of neuropixel recording that marks an event, it should be the in the same sampling rate
+               as the voltage traces. this will be a 1D-array with 1 and 0 that represents a square wave
+    output:    the index of each events in the original sample, or the rising edges of each square wave
+    Rationale: In order to maximzie the precision, this is to be used witn an **unbinned** spike train
+               also known as a binarized spike train, in its original sampling rate
+    '''
+    return np.where(np.diff(ttl)==1)[0] + 1
+
+def parse_flight(pos_df):
+    '''
+    parse flights from optitrack dataframe
+    return each fligt's timing
+    '''
+    
+    return None
