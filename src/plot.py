@@ -2,9 +2,9 @@
 some generic plotting functions
 '''
 import matplotlib.pyplot as plt
-
 import numpy as np
 
+plt.style.use("ggplot")
 
 def plot_raster_ks(
     spike_times,
@@ -100,12 +100,12 @@ def plot_spike_matrix(spike_mat,
     if time is None:
         extent = None
     else:
-        extent = [
+        extent = (
             time[0],
             time[-1],
             spike_mat.shape[0] - 0.5,
             -0.5
-        ]
+        )
 
     im = ax.imshow(
         spike_mat,

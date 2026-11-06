@@ -1,6 +1,7 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 from sklearn.decomposition import PCA
+
 from utils import *
 
 ks_dir = pick_path(isdir = True)

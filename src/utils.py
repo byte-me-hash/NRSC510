@@ -65,10 +65,38 @@ def find_events(ttl):
     '''
     return np.where(np.diff(ttl)==1)[0] + 1
 
-def parse_flight(pos_df):
+def find_trajectory(z, time, roi_min, roi_max):
+    '''
+    find trajectory based on if a bird passess through a region of interest fully
+    return the index with 
+    '''
+    below = z < roi_min
+    above = z > roi_max
+
+    enter = np.flatnonzero(
+        below[:-1] & ~below[1:]
+    ) + 1
+
+    exits = np.flatnonzero(
+        ~above[:-1] & above[1:]
+    ) + 1
+
+    i = np.searchsorted(exits, enter)
+
+    valid = i < len(exits)
+
+    enter = enter[valid]
+    exits = exits[i[valid]]
+    
+    start = time[enter]
+    stop  = time[exits]
+
+    return np.column_stack((start, stop))
+
+def parse_flight():
     '''
     parse flights from optitrack dataframe
     return each fligt's timing
     '''
     
-    return None
+    return

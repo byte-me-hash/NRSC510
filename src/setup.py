@@ -4,7 +4,6 @@ might even save some value to disk
 '''
 import numpy as np
 import polars as pl
-import pandas as pd
 
 from plot import *
 from utils import *
@@ -31,7 +30,7 @@ pos_df.columns = ['sec', 'x', 'y', 'z']
 
 pos_ar = pos_df.to_numpy().T
 
-time = pos_df[0]
+time = pos_ar[0]
 x = pos_ar[1]; y = pos_ar[2]; z = pos_ar[3]
 ttl_pulses = np.loadtxt(fname_ttl).astype('L')
 last_frame = ttl_pulses.shape[0]
