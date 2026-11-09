@@ -36,13 +36,13 @@ def good_unit_only(fname_st, fname_cluid, fname_cluinfo):
 
     return spike_time[mask], spike_cluid[mask], good_clu
 
-def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False):
+def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False, dtype="float32"):
     '''
     Taken from Rastermap.io from Mouseland HHMI, Stringer and Pachitaru
     makes Spike time matrix from Kilsort output, spike_time.npy and spike_cluster.npy
     we assume they have been loaded in memory and can be passed as np.array
     since sometime we filter them (eg. good unit), we will assume they are already np array.
-    bin is in milsec, hz is sample rate
+    st_bin determines how many bins per second, hz is sample rate
     '''
     st = st.squeeze()
     clu = clu.squeeze()
@@ -52,44 +52,58 @@ def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False):
     spks = csc_array((np.ones(len(st), "uint8"), 
                     (clu, np.floor(st / hz * st_bin).astype("int"))))
     if stay_sparse == False:
-       spks = spks.todense().astype("float32")
+       spks = spks.todense().astype(dtype)
     return spks
 
-def find_events(ttl):
+def find_events(sqw, falling=False):
     '''
-    input:     TTL pulses of neuropixel recording that marks an event, it should be the in the same sampling rate
+    find the raising or falling edges of a squarewave. the squarewave is either 0 and 1
+    or true and false. 
+    if it is boolean it give the index of edges but it does not differentiate it,
+    thus we convert it into 0 and 1
+    scenario:
+    input:     TTL pulses of neuropixel recording that marks an event,
+               it should be the in the same sampling rate
                as the voltage traces. this will be a 1D-array with 1 and 0 that represents a square wave
     output:    the index of each events in the original sample, or the rising edges of each square wave
     Rationale: In order to maximzie the precision, this is to be used witn an **unbinned** spike train
                also known as a binarized spike train, in its original sampling rate
     '''
-    return np.where(np.diff(ttl)==1)[0] + 1
+    sqw = sqw + 0
+    rise = np.where(np.diff(sqw)== 1)[0] + 1
+    fall = np.where(np.diff(sqw)==-1)[0] + 1
+
+    if falling:
+        return rise, fall
+    else:
+        return rise
 
 def find_trajectory(z, time, roi_min, roi_max):
     '''
     find trajectory based on if a bird passess through a region of interest fully
-    return the index with 
+    return the timestamps with 
     '''
+    if z.shape != time.shape:
+        raise ValueError("find_trajectory: your data is wrong")
+
     below = z < roi_min
     above = z > roi_max
-
-    enter = np.flatnonzero(
-        below[:-1] & ~below[1:]
-    ) + 1
-
-    exits = np.flatnonzero(
-        ~above[:-1] & above[1:]
-    ) + 1
-
-    i = np.searchsorted(exits, enter)
-
-    valid = i < len(exits)
-
-    enter = enter[valid]
-    exits = exits[i[valid]]
     
-    start = time[enter]
-    stop  = time[exits]
+    roi = ~np.logical_or(above, below)  
+    
+    # i did not anticipate this function to be useful here
+    ins, outs = find_events(roi, falling=True)
+    i = np.searchsorted(ins, outs)
+
+    if len(ins) != len(outs):
+        raise ValueError("find_trajectory: you got different # of ins/outs") 
+    if np.any(i[:-1] >= i[1:]):
+        raise ValueError("find_trajectory: your ins/outs isnt sorted")
+    if np.any(np.diff(i) != 1):
+        raise ValueError("find_trajectory: your ins/outs isnt sorted")
+    
+    start = time[ins]
+    stop  = time[outs]
 
     return np.column_stack((start, stop))
 
@@ -98,5 +112,5 @@ def parse_flight():
     parse flights from optitrack dataframe
     return each fligt's timing
     '''
-    
+
     return

@@ -20,18 +20,23 @@ fname_ttl = ks_dir.parent / "2025.06.18_flight_g0_t0.exported.imec0.ap.csv"
 #fname_ttl = pick_path()
 print(fname_ttl)
 
-optk_data = data_dir / "optitrack" / "tg894" / "2025.06.18_0ms_007.csv"
-optk_df = pl.read_csv(optk_data, skip_rows=6)
+optk_data_0ms = data_dir / "optitrack" / "tg894" / "2025.06.18_0ms_007.csv"
+optk_df_0ms = pl.read_csv(optk_data_0ms, skip_rows=6)
 
-pos_df = optk_df.select(pl.col("^Time.*$"), pl.col("^.*duplicated.*$"))
-pos_df.columns = ['sec', 'x', 'y', 'z']
+pos_df_0ms = optk_df_0ms.select(pl.col("^Time.*$"), pl.col("^.*duplicated.*$"))
+pos_df_0ms.columns = ['sec', 'x', 'y', 'z']
 
 
 
-pos_ar = pos_df.to_numpy().T
+pos_ar_0ms = pos_df_0ms.to_numpy().T
 
-time = pos_ar[0]
-x = pos_ar[1]; y = pos_ar[2]; z = pos_ar[3]
+time_0ms = pos_ar_0ms[0]
+x_0ms = pos_ar_0ms[1]; y_0ms = pos_ar_0ms[2]; z_0ms = pos_ar_0ms[3]
+
+trj_0ms = find_trajectory(z_0ms, time_0ms, roi_min = -0.4, roi_max = 0.4)
+win = np.round(np.min(np.diff(trj_time)), decimals = 2)
+
+
 ttl_pulses = np.loadtxt(fname_ttl).astype('L')
 last_frame = ttl_pulses.shape[0]
 events = find_events(ttl_pulses)
@@ -68,6 +73,7 @@ cluster_dup, frames_dup = np.where(mat_0ms > 1)
 ## get rid of them
 mat_0ms = np.where(mat_0ms > 1, 1, mat_0ms)
 
+## bin them to 1ms
 
 #plot_raster_ks(st_g/30000, cluid_g, ttl_times=events/30000)
 
