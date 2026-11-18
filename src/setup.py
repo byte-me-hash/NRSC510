@@ -8,12 +8,14 @@ import polars as pl
 from plot import *
 from utils import *
 
+np.set_printoptions(suppress=True)
 file_dir = Path(__file__)
 HZ = 30000
 
 data_dir = file_dir.parent.parent.parent/ 'flightlab' / 'data'
 #ks_dir = pick_path(isdir = True)
-ks_dir = data_dir /'neuropixel'/'2025.06.18.inflight.adjusted.TG894'/'tg894_2025.06.18_flight_adj_2025.08.15_kilosort'
+ks_dir = data_dir /'neuropixel'/'2025.06.18.inflight.adjusted.TG894' /'tg894_2025.06.18_flight_adj_2025.08.15_kilosort'
+
 print(ks_dir)
 fname_st = ks_dir / 'spike_times.npy'
 fname_cluid = ks_dir / 'spike_clusters.npy'
@@ -64,7 +66,7 @@ mat_0ms = slices[-1].todense()
 ## find dupplicated spikes, just to see
 cluhz_0ms_dup, frames_0ms_dup = np.where(mat_0ms > 1) 
 
-## get rid of them
+## get rid of them[[1, 2], [3, 4]]
 mat_0ms = np.where(mat_0ms > 1, 1, mat_0ms)
 
 ## slice them with each trajectory
@@ -78,12 +80,30 @@ st_0ms_list = np.split(st_0ms_sec, takeoff_idx_0ms)[1:]
 clu_0ms_list = np.split(cluhz_0ms, takeoff_idx_0ms)[1:]
 
 st_0ms_tk_list = [s - takeoff_0ms[i] for i, s in enumerate(st_0ms_list)]
-st_0ms_tk_mask_list = [s <= 0.4 for s in st_0ms_tk_list]
+st_0ms_tk_mask_list = [s <= win for s in st_0ms_tk_list]
 st_0ms_inflight_list = [s[st_0ms_tk_mask_list[i]] for i,s in enumerate(st_0ms_tk_list)]
 clu_0ms_inflight_list = [s[st_0ms_tk_mask_list[i]] for i,s in enumerate(clu_0ms_list)]
 
-#TODO: stack them into a tensor(f, n, t), f is flight, n is neuron, t is time
+##  stack them into a tensor(f, n, t), f is flight, n is neuron, t is time
 
+mat_0ms_inflight_list = [make_time_neuron_matrix(s, 
+                                                 clu_0ms_inflight_list[i], 
+                                                 hz = 1, 
+                                                 st_bin = 1000,
+                                                 reorder_clu=False,
+                                                 dtype='int') 
+                        for i, s in enumerate(st_0ms_inflight_list)]
+## if you want raw 1ms spikes, we need to make sure each milsec has the same bins
+## since make_time_neuron_matrix does not pad
+mat_0ms_shape_arr = np.array([s.shape for s in mat_0ms_inflight_list])
+mat_0ms_pad_idx = np.where(mat_0ms_shape_arr[:,1] < mat_0ms_shape_arr.max())[0]
+pad_zero = lambda mat: np.pad(mat, [[0,0], [0,1]], "constant")
+
+for m in mat_0ms_pad_idx:
+     mat_0ms_inflight_list[m] = pad_zero(mat_0ms_inflight_list[m])
+
+spk_tensor_inflight_0ms = np.stack(mat_0ms_inflight_list)
+spk_tensor_inflight_0ms = np.where(spk_tensor_inflight_0ms > 1, 1, spk_tensor_inflight_0ms)
 
 #plot_raster_ks(st_g/30000, cluid_g, ttl_times=events/30000)
 

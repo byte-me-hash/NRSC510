@@ -2,24 +2,17 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.decomposition import PCA
 
-from utils import *
+from preprocess import *
 
-ks_dir = pick_path(isdir = True)
-print(ks_dir)
-st_file = ks_dir / 'spike_times.npy'
-cluid_file = ks_dir / 'spike_clusters.npy' 
-cluinfo_file = ks_dir / 'cluster_info.tsv'
-
-st, cluid, _ = good_unit_only(st_file, cluid_file, cluinfo_file)
-st_mat = make_time_neuron_matrix(st, cluid, st_bin=10)
-#st_mat = st_mat.T.astype(np.uint)
+mat = periflight_kde[20].T
 pca = PCA()
-scores = pca.fit_transform(st_mat)
+scores = pca.fit_transform(mat)
 
 plt.figure(figsize=(6, 6))
 plt.plot(
     scores[:, 0],
     scores[:, 1],
+    scores[:, 2],
     lw=1,
     alpha=0.8,
 )
@@ -30,16 +23,23 @@ plt.title("Neural Population Trajectory")
 plt.tight_layout()
 
 explained = pca.explained_variance_ratio_
+cum_explained = np.cumsum(explained)
 
-plt.figure(figsize=(6,4))
+plt.figure(figsize=(6, 4))
 plt.plot(
-    np.arange(1, len(explained)+1),
-    explained,
+    np.arange(1, len(cum_explained) + 1),
+    cum_explained,
     "o-"
 )
 
-plt.xlabel("Principal Component")
-plt.ylabel("Explained Variance Ratio")
-plt.title("Scree Plot")
-plt.grid(True)
+plt.xlabel("Number of Principal Components")
+plt.ylabel("Cumulative Explained Variance Ratio")
+plt.title("Cumulative Scree Plot")
+plt.ylim(0, 1.05)
+plt.grid(alpha=0.3)
+
+# Optional: 90% and 95% thresholds
+plt.axhline(0.90, color="r", ls="--", alpha=0.5)
+plt.axhline(0.95, color="g", ls="--", alpha=0.5)
+
 plt.show()

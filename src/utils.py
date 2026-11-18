@@ -7,7 +7,7 @@ from tkinter import Tk, filedialog
 import numpy as np
 import polars as pl
 from scipy.sparse import csc_array
-
+from sklearn.neighbors import KernelDensity
 root = Tk()
 root.withdraw()
 
@@ -20,7 +20,6 @@ def pick_path(isdir = False, data_name = 'data_name'):
         path = filedialog.askdirectory(initialdir='../../data', title = data_name)
     else:
         path = filedialog.askopenfilename(initialdir='../../data', title = data_name)
-    
     return Path(path) if path else None
 
 def good_unit_only(fname_st, fname_cluid, fname_cluinfo): 
@@ -36,7 +35,13 @@ def good_unit_only(fname_st, fname_cluid, fname_cluinfo):
 
     return spike_time[mask], spike_cluid[mask], good_clu
 
-def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False, dtype="float32"):
+def make_time_neuron_matrix(st,
+			    clu, 
+			    hz=30000, 
+			    st_bin=1000,
+			    reorder_clu=True, 
+			    stay_sparse=False, 
+			    dtype="float32"):
     '''
     Taken from Rastermap.io from Mouseland HHMI, Stringer and Pachitaru
     makes Spike time matrix from Kilsort output, spike_time.npy and spike_cluster.npy
@@ -46,14 +51,25 @@ def make_time_neuron_matrix(st, clu, hz=30000, st_bin=1000, stay_sparse=False, d
     '''
     st = st.squeeze()
     clu = clu.squeeze()
-    _, clu = np.unique(clu, return_inverse=True)
+    if reorder_clu:
+        _, clu = np.unique(clu, return_inverse=True)
     if len(st) != len(clu):
         raise ValueError("spike times and clusters must have same length")
     spks = csc_array((np.ones(len(st), "uint8"), 
                     (clu, np.floor(st / hz * st_bin).astype("int"))))
     if stay_sparse == False:
-       spks = spks.todense().astype(dtype)
+        spks = spks.todense().astype(dtype)
     return spks
+
+def get_all_spikes(arr):
+    maxx = arr.max()
+    arr_list = []
+    for c in range(1, maxx + 1):
+        arr_list.append(np.where(arr >= c)[0])
+    if maxx == 0:
+    # some neuron had zero spikes in the trial window 
+        return np.array([]) 
+    return np.sort(np.concatenate(arr_list))
 
 def find_events(sqw, falling=False):
     '''
@@ -107,6 +123,34 @@ def find_trajectory(z, time, roi_min, roi_max):
 
     return np.column_stack((start, stop))
 
+def get_all_spikes(arr):
+    '''
+    given a pooled spike trains from multiple trials or neurons
+    '''
+    maxx = arr.max()
+    arr_list = []
+    for c in range(1, maxx + 1):
+        arr_list.append(np.where(arr >= c)[0])
+    if maxx == 0:
+    # some neuron had zero spikes in the trial window 
+        return np.array([]) 
+    return np.sort(np.concatenate(arr_list))
+
+def gkde(arr, bw=20, scale_to_size=True):
+    '''
+    input arrar: binary spike train or histogram where each index is a bin
+    wrapper over the sklearn kde, it is only gaussian
+    '''
+    if arr.max() == 0:
+        return arr
+    st = get_all_spikes(arr).reshape(-1, 1)
+    points = np.linspace(0,arr.size-1,arr.size).reshape(-1,1)
+    kde = KernelDensity(bandwidth=bw).fit(st)
+    scores = np.exp(kde.score_samples(points))
+    if scale_to_size:
+        return scores*st.size
+    return scores
+    
 def parse_flight():
     '''
     parse flights from optitrack dataframe
@@ -114,3 +158,4 @@ def parse_flight():
     '''
 
     return
+
