@@ -27,7 +27,7 @@ for i in range(num_t):
     ax.scatter(n[:,0],
                n[:,1],
                n[:,2],
-               c=np.arange(n[:0].size),
+               c=np.arange(n.shape[0]),
                cmap='plasma',
                s=10)
     ax.plot(n[:,0],

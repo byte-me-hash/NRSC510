@@ -4,7 +4,7 @@ from sklearn.decomposition import PCA
 
 from preprocess import *
 
-mat = periflight_kde[20].T
+mat = periflight_kde_ctr_cct.T
 pca = PCA()
 scores = pca.fit_transform(mat)
 
@@ -12,7 +12,6 @@ plt.figure(figsize=(6, 6))
 plt.plot(
     scores[:, 0],
     scores[:, 1],
-    scores[:, 2],
     lw=1,
     alpha=0.8,
 )

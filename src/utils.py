@@ -8,6 +8,7 @@ import numpy as np
 import polars as pl
 from scipy.sparse import csc_array
 from sklearn.neighbors import KernelDensity
+
 root = Tk()
 root.withdraw()
 
@@ -36,12 +37,12 @@ def good_unit_only(fname_st, fname_cluid, fname_cluinfo):
     return spike_time[mask], spike_cluid[mask], good_clu
 
 def make_time_neuron_matrix(st,
-			    clu, 
-			    hz=30000, 
-			    st_bin=1000,
-			    reorder_clu=True, 
-			    stay_sparse=False, 
-			    dtype="float32"):
+            			    clu, 
+		            	    hz=30000, 
+			                st_bin=1000,
+			                reorder_clu=True, 
+			                stay_sparse=False, 
+			                dtype="float32"):
     '''
     Taken from Rastermap.io from Mouseland HHMI, Stringer and Pachitaru
     makes Spike time matrix from Kilsort output, spike_time.npy and spike_cluster.npy
@@ -64,7 +65,7 @@ def make_time_neuron_matrix(st,
 def get_all_spikes(arr):
     maxx = arr.max()
     arr_list = []
-    for c in range(1, maxx + 1):
+    for c in range(1, maxx + 1): 10 
         arr_list.append(np.where(arr >= c)[0])
     if maxx == 0:
     # some neuron had zero spikes in the trial window 
@@ -99,7 +100,7 @@ def find_trajectory(z, time, roi_min, roi_max):
     find trajectory based on if a bird passess through a region of interest fully
     return the timestamps with 
     '''
-    if z.shape != time.shape:
+    if z.shape != time.shape: 10 
         raise ValueError("find_trajectory: your data is wrong")
 
     below = z < roi_min
@@ -122,6 +123,18 @@ def find_trajectory(z, time, roi_min, roi_max):
     stop  = time[outs]
 
     return np.column_stack((start, stop))
+
+def get_takeoff_landing(traj, z, time):
+    '''
+    find where abs(speed) is above 0, cross reference with trajecoty
+    '''
+    s = np.pad(np.diff(z), [1,0] ,constant_values=0)
+    s = np.where(s>=0, True, False)
+    ins_p, outs_p = find_events(s, falling=True)
+    ins_n, outs_n = find_events(~s, falling=True)
+    #TODO: find ins/outs closes to in/outs of traj
+    return None    
+
 
 def get_all_spikes(arr):
     '''
@@ -150,12 +163,9 @@ def gkde(arr, bw=20, scale_to_size=True):
     if scale_to_size:
         return scores*st.size
     return scores
-    
-def parse_flight():
-    '''
-    parse flights from optitrack dataframe
-    return each fligt's timing
-    '''
+   
+def soft_norm(arr, pad=0.0125):
+    return arr / (np.ptp(arr) + pad)
 
-    return
-
+def center_mat(mat):    
+    return mat - mat.mean()
