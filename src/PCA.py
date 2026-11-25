@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.gridspec import GridSpec
-from sklearn.decomposition import PCA
 from scipy.linalg import subspace_angles
+from sklearn.decomposition import PCA
 
 from preprocess import *
 

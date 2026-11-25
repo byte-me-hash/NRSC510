@@ -65,7 +65,7 @@ def make_time_neuron_matrix(st,
 def get_all_spikes(arr):
     maxx = arr.max()
     arr_list = []
-    for c in range(1, maxx + 1): 10 
+    for c in range(1, maxx + 1): 
         arr_list.append(np.where(arr >= c)[0])
     if maxx == 0:
     # some neuron had zero spikes in the trial window 
@@ -100,7 +100,7 @@ def find_trajectory(z, time, roi_min, roi_max):
     find trajectory based on if a bird passess through a region of interest fully
     return the timestamps with 
     '''
-    if z.shape != time.shape: 10 
+    if z.shape != time.shape: 
         raise ValueError("find_trajectory: your data is wrong")
 
     below = z < roi_min
