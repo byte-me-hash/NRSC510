@@ -11,7 +11,7 @@ from setup import *
 from utils import *
 
 trj_0ms = find_trajectory(z_0ms, time_0ms, roi_min = -0.4, roi_max = 0.4)
-win = np.round(np.min(np.diff(trj_time)), decimals = 2)
+win = np.round(np.min(np.diff(trj_0ms)), decimals = 2)
 
 ## histogram for z position
 hist, bin_edges = np.histogram(z_0ms, bins=200)

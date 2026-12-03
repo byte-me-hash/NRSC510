@@ -6,7 +6,7 @@ from sklearn.decomposition import PCA
 
 from preprocess import *
 
-graph = True
+graph = False
 tsr = periflight_kde
 pca = PCA()
 
@@ -86,7 +86,7 @@ if graph:
         plt_pair = [fig, ax, ax2]
         plt_list.append(plt_pair)
 
-pc = 0
+pc = 2
 
 W = np.abs(lod_tsr[:, :, pc])
 

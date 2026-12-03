@@ -12,7 +12,7 @@ from setup import spk_tensor_inflight_0ms as tensor
 from utils import get_all_spikes, gkde, center_mat
 
 kde_bw = 20
-num_p = tensor.shape[-1]
+num_p = tensor.shape[-1] - 100
 num_t = tensor.shape[0]
 num_n = tensor.shape[1]
 which_n = 10
@@ -36,7 +36,7 @@ pooled_kde = np.stack([gkde(row, bw=kde_bw) for row in pooled], axis=0)
 pooled_kde = pooled_kde * pooled_spk_count[:, None]
 
 # periflight kde,
-periflight_kde = np.apply_along_axis(gkde, axis=-1, arr=tensor)
+periflight_kde = np.apply_along_axis(gkde, axis=-1, arr=tensor)[:,:,50:450]
 mu_prflt_kde_t = periflight_kde.mean(axis=(1, 2), keepdims=True)  # global trial avg
 sd_prflt_kde = periflight_kde.std(axis=(1, 2), keepdims=True)
 mu_prflt_kde_n = periflight_kde.mean(axis=-1, keepdims=True)  # neuron avg within trial

@@ -9,7 +9,9 @@ tsr = periflight_kde_avg
 pca = PCA()
 
 n = pca.fit_transform(tsr.T) 
-m = np.cumsum(pca.explained_variance_ratio_)
+v = pca.explained_variance_ratio_
+m = np.cumsum(v)
+p = v.sum() ** 2 / np.sum(v ** 2)
 
 fig = plt.figure(figsize=(12, 5))
 gs = GridSpec(1, 2, width_ratios=[2, 1])

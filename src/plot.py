@@ -72,8 +72,8 @@ def plot_raster_ks(
                 **ttl_kwargs
             )
 
-    ax.set_xlabel('Time')
-    ax.set_ylabel('Cluster')
+    ax.set_xlabel('Time', fontsize = 24)
+    ax.set_ylabel('Cluster', fontsize = 24)
     ax.set_yticks(np.arange(len(clusters)))
     ax.set_yticklabels(clusters)
 
