@@ -4,7 +4,7 @@
 
 * Optitrack data organization
 
-** TODO how is the postion x y z and rotation x y z w organized 
+** TODO how is the position x y z and rotation x y z w organized 
 ** TODO what is the center? what is the unit?
 ** TODO do i need to do interpolation 
 
@@ -20,7 +20,7 @@
 ** TODO SUA
 ** TODO Refine the PCA
 ** DONE Do a PCA first on the neurons
-** TODO prehaps also do unitmatch
+** TODO perhaps also do unitmatch
 
 * Questions
 

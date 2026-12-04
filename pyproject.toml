@@ -2,6 +2,8 @@
 name = "nrsc510"
 version = "0.1.0"
 requires-python = ">=3.13"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 dependencies = [
     "ipython>=9.17.1",
     "matplotlib>=3.11.2",
@@ -9,4 +11,5 @@ dependencies = [
     "pandas>=3.1.0",
     "polars>=2.0.0",
     "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
 ]
